@@ -2,6 +2,7 @@
 const C={
   API:'https://script.google.com/macros/s/AKfycbxS6yy0pUyFtOSZOwPqlRTXlJmLsp0E1FJob719BTqkp_IBg3D-4X9-dH-vW_Ip_2aR/exec',
   NOMINAL:'Rp 30.000',
+  PSIKOTES:'https://bkksmkmuhamjong.github.io/latihan_psikotes/', // tujuan setelah pendaftar konfirmasi data
   QR:'dana-qr.png',            // taruh gambar QR DANA Anda di repo dengan nama ini
   PENERIMA:'a.n. DWI FREDIAWAN. Jika Eror TF Dana 085886712990 a.n Yoga Trisandria',
   // Isi pesan WhatsApp ke pendaftar. {nama} dan {id} otomatis terisi.
@@ -140,13 +141,13 @@ async function cekInit(id,t){
   const F2=FD.filter(f=>f[0]!='source');let D;
   try{const r=await api({a:'getcek',id,t});if(!r.ok)throw 0;D=r.data}
   catch{return msg('Link tidak valid','Link cek data tidak ditemukan atau sudah tidak berlaku. Silakan hubungi panitia.')}
-  if(D.cek=='SESUAI')return msg('Terima kasih','Anda sudah mengonfirmasi bahwa data sudah sesuai.');
+  if(D.cek=='SESUAI')return msg('Terima kasih',`Anda sudah mengonfirmasi bahwa data sudah sesuai.<br><br><a href="${C.PSIKOTES}"><button type="button">Mulai latihan psikotes</button></a>`);
   const view=()=>{
     $('#cbody').innerHTML=`<div class="card"><h2>Periksa data Anda</h2><p class="mut">Kode pendaftaran: <b>${esc(id)}</b>. Pastikan semua data di bawah ini sudah benar.</p>
       <div class="rv">${F2.map(f=>`<b>${f[1]}</b><span>${esc(D[f[0]]||'-')}</span>`).join('')}</div></div>
       <div class="bar" style="justify-content:center"><button id="ok">Data sudah sesuai</button><button class="g" id="no">Ada yang perlu diperbaiki</button></div>`;
     $('#ok').onclick=async()=>{if(!confirm('Konfirmasi bahwa semua data sudah sesuai?'))return;
-      try{const r=await api({a:'konfirm',id,t});if(!r.ok)throw 0;msg('Terima kasih','Data Anda sudah dikonfirmasi sesuai. Proses cek data selesai.')}
+      try{const r=await api({a:'konfirm',id,t});if(!r.ok)throw 0;msg('Terima kasih',`Data Anda sudah dikonfirmasi sesuai. Anda akan diarahkan ke latihan psikotes...<br><br><a href="${C.PSIKOTES}">Klik di sini jika tidak berpindah otomatis</a>`);location.href=C.PSIKOTES}
       catch{alert('Gagal mengirim konfirmasi. Coba lagi.')}};
     $('#no').onclick=edit;scrollTo(0,0)};
   const edit=()=>{
