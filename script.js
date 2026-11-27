@@ -8,6 +8,9 @@ const C={
   // Isi pesan WhatsApp ke pendaftar. {nama} dan {id} otomatis terisi.
   // Pesan WhatsApp untuk meminta pendaftar mengecek data. {nama}, {id}, {link} otomatis terisi.
   CEK_PESAN:'Halo {nama}, mohon periksa kembali data pendaftaran Anda (kode {id}) untuk seleksi PT Astra Grup (Otomotif) 2026 melalui link berikut:\n{link}\n\nJika data sudah benar, tekan "Data sudah sesuai". Jika ada yang salah, tekan "Ada yang perlu diperbaiki" lalu ubah datanya. Terima kasih. Panitia BKK SMK Muh Bojong',
+  // Link grup WhatsApp & isi pesan undangan. {nama} dan {grup} otomatis terisi.
+  GRUP:'https://chat.whatsapp.com/Fc40wRkz6ocIgjyY03tx6p',
+  GRUP_PESAN:'Halo {nama}, silakan bergabung ke grup WhatsApp seleksi PT Astra Grup (Otomotif) 2026 untuk mendapatkan informasi selanjutnya melalui link berikut:\n{grup}\n\nTerima kasih. Panitia BKK SMK Muh Bojong',
   WA_PESAN:'Halo {nama}, pendaftaran Anda (kode {id}) untuk seleksi PT Astra Grup (Otomotif) 2026 sudah kami terima dan biaya pendaftaran sudah masuk. Apabila ada revisi data dari petugas, mohon segera direspon agar proses pendaftaran tidak terhambat. Terima kasih. Panitia BKK SMK Muh Bojong'
 };
 /* ======================================== */
@@ -90,6 +93,7 @@ function waUrl(hp,t){let n=String(hp).replace(/\D/g,'');
   if(n.startsWith('0'))n='62'+n.slice(1);else if(n.startsWith('8'))n='62'+n;
   return'https://wa.me/'+n+'?text='+encodeURIComponent(t)}
 const waLink=r=>waUrl(r.hp,C.WA_PESAN.replace('{nama}',r.nama).replace('{id}',r.id));
+const grupLink=r=>waUrl(r.hp,C.GRUP_PESAN.replace('{nama}',r.nama).replace('{grup}',C.GRUP));
 const ST=['MENUNGGU VERIFIKASI','LUNAS','DITOLAK'];
 function route(){const a=location.hash=='#admin',c=new URLSearchParams(location.search).has('cek');
   $('#adm').hidden=!a||c;$('#app').hidden=a||c;$('#vc').hidden=!c}
@@ -109,7 +113,7 @@ function draw(){
   const q=$('#q').value.toLowerCase();
   $('#tb').innerHTML=R.filter(r=>!q||Object.values(r).join(' ').toLowerCase().includes(q)).map(r=>'<tr>'+COLS.map(([k])=>
     k=='cek'?`<td>${esc(r.cek||'-')}</td>`:k=='bukti'?`<td>${r.bukti?`<a href="${esc(r.bukti)}" target="_blank" rel="noopener">Lihat</a>`:'-'}</td>`:k=='status'?`<td><select data-st="${r.id}">${(ST.includes(r.status)?ST:[r.status].concat(ST)).map(s=>`<option${s==r.status?' selected':''}>${s}</option>`).join('')}</select></td>`:`<td>${esc(r[k])}</td>`).join('')
-    +`<td>${r.status=='LUNAS'?`<a class="wa" href="${waLink(r)}" target="_blank" rel="noopener">WA</a>`:'<span class="wa off" title="Ubah status ke LUNAS dulu">WA</span>'} <button class="s g" data-cek="${r.id}">Cek data</button> <button class="s g" data-ed="${r.id}">Edit</button> <button class="s" data-del="${r.id}">Hapus</button></td></tr>`).join('')
+    +`<td>${r.status=='LUNAS'?`<a class="wa" href="${waLink(r)}" target="_blank" rel="noopener">WA</a>`:'<span class="wa off" title="Ubah status ke LUNAS dulu">WA</span>'} ${r.hp?`<a class="wa grp" href="${grupLink(r)}" target="_blank" rel="noopener" title="Kirim undangan bergabung ke grup WhatsApp">Undang grup</a>`:'<span class="wa off" title="No. HP kosong">Undang grup</span>'} <button class="s g" data-cek="${r.id}">Cek data</button> <button class="s g" data-ed="${r.id}">Edit</button> <button class="s" data-del="${r.id}">Hapus</button></td></tr>`).join('')
     ||`<tr><td colspan="${COLS.length+1}" class="mut">Belum ada pelamar.</td></tr>`}
 $('#login').onsubmit=async e=>{e.preventDefault();PW=$('#pw').value;if(await load()){$('#login').hidden=true;$('#dash').hidden=false}};
 $('#q').oninput=draw;$('#rf').onclick=load;
